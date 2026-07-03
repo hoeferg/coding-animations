@@ -1,0 +1,126 @@
+/* ===== Bug Smash ===== */
+
+.bug-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* Spider sits dead center; tiny idle breathing before the smash */
+.bug-spider {
+  animation: bugBreathe 0.6s steps(2) infinite alternate;
+}
+@keyframes bugBreathe {
+  from {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+/* The hammer pivots at the "hand": a point to the right of the spider */
+.bug-hand {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 95px);
+}
+.bug-hammer {
+  transform-origin: 50% 100%;
+  transform: translate(-50%, -100%) rotate(-14deg);
+}
+.bug-hammer.swing {
+  animation: bugSwing 0.52s steps(6) forwards;
+}
+@keyframes bugSwing {
+  0% {
+    transform: translate(-50%, -100%) rotate(-14deg);
+  }
+  60% {
+    transform: translate(-50%, -100%) rotate(-96deg);
+  }
+  78% {
+    transform: translate(-50%, -100%) rotate(-82deg);
+  }
+  100% {
+    transform: translate(-50%, -100%) rotate(-90deg);
+  }
+}
+
+/* Flattened spider pops in on impact */
+.bug-smashed {
+  animation: bugSquish 0.18s steps(2) forwards;
+}
+@keyframes bugSquish {
+  from {
+    transform: translate(-50%, -50%) scaleY(1.4);
+  }
+  to {
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+}
+
+/* Impact stars burst then fade */
+.bug-star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: #fff34d;
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: 1.6rem;
+  text-shadow: 0 0 8px #fff34d;
+  transform: translate(-50%, -50%);
+  animation: bugStar 0.5s steps(4) forwards;
+}
+@keyframes bugStar {
+  0% {
+    transform: translate(-50%, -50%) translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(var(--sx), var(--sy)) scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* Little numbered spiders scurry outward with a choppy step motion */
+.bug-mini {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: bugScurry 2.8s steps(22) forwards;
+}
+@keyframes bugScurry {
+  0% {
+    transform: translate(-50%, -50%) translate(0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(var(--tx), var(--ty));
+    opacity: 1;
+  }
+}
+
+/* Legs wiggle while scurrying */
+.bug-mini-sprite {
+  animation: bugWiggle 0.14s steps(2) infinite alternate;
+}
+@keyframes bugWiggle {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+.bug-num {
+  color: var(--green);
+  font-family: "Courier New", monospace;
+  font-size: 0.7rem;
+  text-shadow: 0 0 4px var(--green-glow);
+}

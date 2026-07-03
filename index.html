@@ -4,125 +4,90 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Coding Animations</title>
-  <style>
-    :root {
-      --bg: #000000;
-      --green: #00ff41;
-      --green-dim: #00b32d;
-      --green-glow: rgba(0, 255, 65, 0.6);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--green);
-      font-family: "Courier New", Courier, monospace;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3rem;
-      padding: 2rem;
-    }
-
-    header {
-      text-align: center;
-    }
-
-    h1 {
-      font-size: clamp(2rem, 6vw, 4rem);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      text-shadow: 0 0 10px var(--green-glow), 0 0 20px var(--green-glow);
-    }
-
-    .subtitle {
-      color: var(--green-dim);
-      font-size: 1rem;
-      letter-spacing: 0.2em;
-      margin-top: 0.75rem;
-    }
-
-    .buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.5rem;
-      justify-content: center;
-    }
-
-    .anim-btn {
-      background: transparent;
-      color: var(--green);
-      border: 2px solid var(--green);
-      padding: 1rem 2.5rem;
-      font-family: inherit;
-      font-size: 1.1rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      cursor: pointer;
-      border-radius: 4px;
-      transition: all 0.2s ease;
-      text-shadow: 0 0 6px var(--green-glow);
-    }
-
-    .anim-btn:hover {
-      background: var(--green);
-      color: var(--bg);
-      box-shadow: 0 0 15px var(--green-glow), 0 0 30px var(--green-glow);
-      text-shadow: none;
-    }
-
-    .display {
-      min-height: 200px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--green-dim);
-      font-size: 0.95rem;
-      letter-spacing: 0.15em;
-    }
-
-    .display img {
-      max-width: 100%;
-      max-height: 400px;
-      border: 1px solid var(--green-dim);
-      border-radius: 4px;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="animations/bug-smash.css" />
+  <link rel="stylesheet" href="animations/wake-a-mole.css" />
+  <link rel="stylesheet" href="animations/red-alert.css" />
+  <link rel="stylesheet" href="animations/bullseye.css" />
 </head>
 <body>
-  <header>
-    <h1>Coding Animations</h1>
-    <p class="subtitle">// select an animation</p>
-  </header>
+  <!-- Home / menu -->
+  <section id="home" class="view">
+    <header>
+      <h1>Coding Animations</h1>
+      <p class="subtitle">// select an animation</p>
+    </header>
 
-  <nav class="buttons">
-    <button class="anim-btn" data-anim="1">Animation 1</button>
-    <button class="anim-btn" data-anim="2">Animation 2</button>
-    <button class="anim-btn" data-anim="3">Animation 3</button>
-  </nav>
+    <nav class="buttons">
+      <a class="anim-btn" href="#bug-smash">Bug Smash</a>
+      <a class="anim-btn" href="#wake-a-mole">Wake a Mole</a>
+      <a class="anim-btn" href="#red-alert">Red Alert</a>
+      <a class="anim-btn" href="#bullseye">Bullseye</a>
+    </nav>
+  </section>
 
-  <main class="display" id="display">
-    <span>[ no animation loaded ]</span>
-  </main>
+  <!-- Fullscreen animation view -->
+  <section id="animation-view" class="view">
+    <a class="back-btn" href="#">&larr; Back</a>
+    <div id="stage" aria-live="polite"></div>
+  </section>
 
-  <script>
-    const display = document.getElementById("display");
-    const buttons = document.querySelectorAll(".anim-btn");
+  <script type="module">
+    import * as bugSmash from "./animations/bug-smash.js";
+    import * as wakeAMole from "./animations/wake-a-mole.js";
+    import * as redAlert from "./animations/red-alert.js";
+    import * as bullseye from "./animations/bullseye.js";
 
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.anim;
-        // Placeholder — swap this for an <img src="..."> pointing at a real gif.
-        display.innerHTML = `<span>[ placeholder for animation ${id} ]</span>`;
-      });
-    });
+    const ANIMATIONS = {
+      "bug-smash": bugSmash,
+      "wake-a-mole": wakeAMole,
+      "red-alert": redAlert,
+      "bullseye": bullseye,
+    };
+
+    const home = document.getElementById("home");
+    const animView = document.getElementById("animation-view");
+    const stage = document.getElementById("stage");
+
+    let current = null; // the currently-mounted animation module
+
+    function stopCurrent() {
+      if (current && typeof current.stop === "function") {
+        try {
+          current.stop();
+        } catch (e) {
+          console.error("animation stop() failed:", e);
+        }
+      }
+      current = null;
+      stage.innerHTML = "";
+    }
+
+    function route() {
+      const key = location.hash.replace(/^#/, "");
+      const anim = ANIMATIONS[key];
+
+      // Always tear down whatever was playing before showing the next view.
+      stopCurrent();
+
+      if (anim) {
+        home.classList.remove("active");
+        animView.classList.add("active");
+        current = anim;
+        try {
+          anim.start(stage);
+        } catch (e) {
+          console.error("animation start() failed:", e);
+        }
+      } else {
+        // Unknown hash (or empty) -> home.
+        animView.classList.remove("active");
+        home.classList.add("active");
+      }
+    }
+
+    window.addEventListener("hashchange", route);
+    route(); // handle the initial URL (supports deep-linking / refresh)
   </script>
 </body>
 </html>
