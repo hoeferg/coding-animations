@@ -13,22 +13,30 @@
 <body>
   <!-- Home / menu -->
   <section id="home" class="view">
-    <header>
-      <h1>Coding Animations</h1>
-      <p class="subtitle">// select an animation</p>
-    </header>
+    <!-- Matrix digital-rain backdrop (decorative, sits behind content) -->
+    <canvas id="matrix-rain" aria-hidden="true"></canvas>
 
-    <nav class="buttons">
-      <a class="anim-btn" href="#bug-smash">Bug Smash</a>
-      <a class="anim-btn" href="#wake-a-mole">Wake a Mole</a>
-      <a class="anim-btn" href="#red-alert">Red Alert</a>
-      <a class="anim-btn" href="#bullseye">Bullseye</a>
-    </nav>
+    <div class="home-content">
+      <header class="home-header">
+        <p class="eyebrow">root@matrix:~$ ./run</p>
+        <h1 class="glitch" data-text="Coding Animations">Coding Animations</h1>
+        <p class="subtitle">// select an animation</p>
+      </header>
+
+      <nav class="buttons" aria-label="Animations">
+        <a class="anim-btn" href="#bug-smash"><span class="anim-btn__idx">01</span><span class="anim-btn__label">Bug Smash</span></a>
+        <a class="anim-btn" href="#wake-a-mole"><span class="anim-btn__idx">02</span><span class="anim-btn__label">Wake a Mole</span></a>
+        <a class="anim-btn" href="#red-alert"><span class="anim-btn__idx">03</span><span class="anim-btn__label">Red Alert</span></a>
+        <a class="anim-btn" href="#bullseye"><span class="anim-btn__idx">04</span><span class="anim-btn__label">Bullseye</span></a>
+      </nav>
+
+      <p class="home-hint" aria-hidden="true">[ &uarr;&darr; navigate &middot; enter to run ]</p>
+    </div>
   </section>
 
   <!-- Fullscreen animation view -->
   <section id="animation-view" class="view">
-    <a class="back-btn" href="#">&larr; Back</a>
+    <a class="back-btn" href="#"><span class="back-btn__arrow">&larr;</span> Back</a>
     <div id="stage" aria-live="polite"></div>
   </section>
 
@@ -88,6 +96,117 @@
 
     window.addEventListener("hashchange", route);
     route(); // handle the initial URL (supports deep-linking / refresh)
+  </script>
+
+  <!-- Decorative matrix digital-rain background for the HOME view only.
+       Self-contained, lightweight, and paused whenever home is not visible.
+       Fully gated behind prefers-reduced-motion. -->
+  <script>
+    (function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (reduce.matches) return; // honor reduced-motion: no rain at all
+
+      var canvas = document.getElementById("matrix-rain");
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext("2d");
+
+      var GLYPHS = "01</>{}[]=+-*#$%&|;:!?^~".split("");
+      var fontSize = 16;
+      var columns = 0;
+      var drops = [];
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var rafId = null;
+      var lastFrame = 0;
+      var frameInterval = 55; // ms between glyph advances — keeps it cheap
+
+      function resize() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        columns = Math.ceil(w / fontSize);
+        drops = new Array(columns);
+        for (var i = 0; i < columns; i++) {
+          drops[i] = Math.floor(Math.random() * -50);
+        }
+      }
+
+      function draw(now) {
+        rafId = window.requestAnimationFrame(draw);
+        if (now - lastFrame < frameInterval) return;
+        lastFrame = now;
+
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+
+        // Fade the previous frame to create trailing tails.
+        ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.font = fontSize + "px 'Courier New', monospace";
+        for (var i = 0; i < columns; i++) {
+          var x = i * fontSize;
+          var y = drops[i] * fontSize;
+          var ch = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+
+          // Bright leading glyph, dimmer trail.
+          if (Math.random() > 0.975) {
+            ctx.fillStyle = "#c9ffd6";
+          } else {
+            ctx.fillStyle = "rgba(0, 255, 65, 0.75)";
+          }
+          ctx.fillText(ch, x, y);
+
+          if (y > h && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }
+
+      function start() {
+        if (rafId != null) return;
+        lastFrame = 0;
+        rafId = window.requestAnimationFrame(draw);
+      }
+      function stop() {
+        if (rafId != null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      // Only run the rain while the home view is actually visible.
+      function sync() {
+        var homeVisible =
+          document.getElementById("home").classList.contains("active") &&
+          !document.hidden;
+        if (homeVisible) start();
+        else stop();
+      }
+
+      window.addEventListener("resize", resize);
+      window.addEventListener("hashchange", sync);
+      document.addEventListener("visibilitychange", sync);
+      // React if the user toggles reduced-motion mid-session.
+      if (reduce.addEventListener) {
+        reduce.addEventListener("change", function (e) {
+          if (e.matches) { stop(); ctx && ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+          else sync();
+        });
+      }
+
+      resize();
+      // The router is a deferred module script, so it hasn't marked #home
+      // .active yet during this classic script's synchronous run. Wait for
+      // DOMContentLoaded (fires after deferred modules) before the first sync.
+      if (document.readyState === "loading")
+        document.addEventListener("DOMContentLoaded", sync, { once: true });
+      else sync();
+    })();
   </script>
 </body>
 </html>

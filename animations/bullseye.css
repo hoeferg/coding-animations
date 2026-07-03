@@ -1,4 +1,9 @@
-/* ===== Bullseye ===== */
+/* ===== Bullseye =====
+   One synchronized 6s loop, 100% CSS keyframes (no JS timers).
+   Beats:  throw → whiff past board 1 (MISS puff) → camera pans →
+           dead-center bullseye on board 2 (flash + sparks) →
+           banner drops: "FAILED TASK IS A SUCCESS" → loop.
+*/
 
 .dart-scene {
   position: absolute;
@@ -6,40 +11,103 @@
   overflow: hidden;
 }
 
-/* The "world" is wider than the screen; the camera pans across it */
+/* The "world" is wider than the screen; the camera pans across it. */
 .dart-world {
   position: absolute;
   top: 0;
   left: 0;
   width: 240vw;
   height: 100%;
-  animation: dartPan 6s steps(48) infinite;
+  animation: dartPan 6s steps(46) infinite;
 }
 @keyframes dartPan {
   0%,
-  44% {
+  30% {
     transform: translateX(0);
   }
-  80%,
+  76%,
   100% {
     transform: translateX(-125vw);
   }
 }
 
-.dart-board1 {
-  position: absolute;
-  left: 42vw;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
+/* ---- Dartboards ---- */
+.dart-board1,
 .dart-board2 {
   position: absolute;
-  left: 172vw;
   top: 50%;
   transform: translate(-50%, -50%);
 }
+.dart-board1 {
+  left: 42vw;
+}
+.dart-board2 {
+  left: 172vw;
+}
+.dart-board {
+  border-radius: 50%;
+  filter: drop-shadow(0 0 22px rgba(0, 255, 65, 0.18));
+}
 
-/* Flash ring when the dart lands the bullseye */
+/* ---- Board 1: the "MISS" puff (dust + text where the dart sails past) ---- */
+.dart-miss {
+  position: absolute;
+  top: 8%;
+  left: 74%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: dartMiss 6s steps(8) infinite;
+}
+.dart-puff {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70px;
+  height: 70px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(230, 230, 230, 0.85) 0%,
+    rgba(180, 180, 180, 0.35) 45%,
+    transparent 70%
+  );
+}
+.dart-miss-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ff5a4d;
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 8px rgba(255, 90, 77, 0.8), 2px 2px 0 #000;
+  white-space: nowrap;
+}
+@keyframes dartMiss {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -70%) scale(1.05);
+  }
+  33% {
+    opacity: 1;
+    transform: translate(-50%, -85%) scale(1.15);
+  }
+  42%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -120%) scale(1.4);
+  }
+}
+
+/* ---- Board 2: bullseye impact flash ring ---- */
 .dart-hit {
   position: absolute;
   top: 50%;
@@ -54,56 +122,208 @@
 }
 @keyframes dartHit {
   0%,
-  82% {
+  77% {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.2);
   }
-  84% {
+  80% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1.3);
   }
-  92%,
+  90%,
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(2.2);
+    transform: translate(-50%, -50%) scale(2.4);
   }
 }
 
-/* The dart flies across the world, missing board1 and sticking in board2 */
-.dart-dart {
+/* ---- Board 2: radiating sparks on impact ---- */
+.dart-sparks {
   position: absolute;
-  left: 4vw;
-  top: 58%;
-  transform-origin: center;
-  animation: dartFly 6s steps(48) infinite;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.dart-spark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff34d;
+  box-shadow: 0 0 8px #fff34d;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(0.4);
+  animation: dartSpark 6s steps(5) infinite;
+}
+@keyframes dartSpark {
+  0%,
+  78% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateX(4px) scale(0.4);
+  }
+  81% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateX(20px) scale(1);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateX(72px) scale(0.3);
+  }
+}
+
+/* ---- Board 2: "BULLSEYE!" callout ---- */
+.dart-bullseye-text {
+  position: absolute;
+  top: -14%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  color: #fff34d;
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: 1.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: 0 0 12px rgba(255, 243, 77, 0.9), 2px 2px 0 #000;
+  white-space: nowrap;
+  opacity: 0;
+  animation: dartBull 6s steps(5) infinite;
+}
+@keyframes dartBull {
+  0%,
+  78% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  81% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+  85% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ---- The dart: flier drives the flight path ---- */
+.dart-flier {
+  position: absolute;
+  left: 2vw;
+  top: 56%;
+  animation: dartFly 6s steps(46) infinite;
 }
 @keyframes dartFly {
   0% {
-    transform: translate(0, 0) rotate(-18deg);
+    transform: translate(0, 0);
   }
-  30% {
-    transform: translate(40vw, -34vh) rotate(200deg);
+  14% {
+    transform: translate(30vw, -30vh);
   }
-  44% {
-    transform: translate(72vw, -30vh) rotate(380deg);
+  24% {
+    transform: translate(48vw, -40vh); /* sails high past board 1 */
   }
-  78% {
-    transform: translate(165vw, -12vh) rotate(700deg);
+  40% {
+    transform: translate(92vw, -34vh);
   }
-  83%,
+  62% {
+    transform: translate(140vw, -22vh);
+  }
+  76% {
+    /* approach: just short of and slightly below the bull */
+    transform: translate(calc(170vw - 92px), calc(-6vh - 16px));
+  }
+  80%,
   100% {
-    transform: translate(168vw, -8vh) rotate(730deg);
+    /* stuck: dart TIP (≈ +78px, +22px from the flier origin) lands on the bull */
+    transform: translate(calc(170vw - 78px), calc(-6vh - 22px));
   }
 }
 
-/* Banner drops in after the bullseye and holds */
+/* ---- The dart sprite: spin/tumble, independent of the path ---- */
+.dart-dart {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: center;
+  animation: dartSpin 6s steps(46) infinite;
+}
+@keyframes dartSpin {
+  0% {
+    transform: rotate(-10deg);
+  }
+  12% {
+    transform: rotate(8deg);
+  }
+  20% {
+    transform: rotate(-14deg);
+  }
+  26% {
+    transform: rotate(340deg); /* dramatic whiff spin past board 1 */
+  }
+  52% {
+    transform: rotate(700deg);
+  }
+  74% {
+    transform: rotate(720deg); /* settles pointing right, into the board */
+  }
+  80% {
+    transform: rotate(714deg); /* tiny stick recoil */
+  }
+  83% {
+    transform: rotate(722deg);
+  }
+  86%,
+  100% {
+    transform: rotate(720deg);
+  }
+}
+
+/* ---- Motion trail streaking behind the dart while it flies ---- */
+.dart-trail {
+  position: absolute;
+  top: 20px;
+  left: -96px;
+  width: 100px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(32, 196, 230, 0.05) 30%,
+    rgba(32, 196, 230, 0.55) 100%
+  );
+  opacity: 0;
+  animation: dartTrail 6s steps(46) infinite;
+}
+@keyframes dartTrail {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  10%,
+  70% {
+    opacity: 0.85;
+  }
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---- Banner drops in after the bullseye and holds ---- */
 .dart-banner {
   position: absolute;
-  top: 18%;
+  top: 16%;
   left: 50%;
   z-index: 25;
   padding: 1rem 2rem;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(0, 0, 0, 0.78);
   border: 3px solid var(--green);
   border-radius: 6px;
   color: var(--green);
@@ -115,20 +335,25 @@
   text-shadow: 0 0 12px var(--green-glow);
   box-shadow: 0 0 24px var(--green-glow);
   white-space: nowrap;
-  transform: translate(-50%, -160%);
+  transform: translate(-50%, -180%);
   opacity: 0;
-  animation: dartBanner 6s steps(4) infinite;
+  animation: dartBanner 6s steps(6) infinite;
 }
 @keyframes dartBanner {
   0%,
-  80% {
-    transform: translate(-50%, -160%);
+  83% {
+    transform: translate(-50%, -180%);
     opacity: 0;
   }
-  85% {
-    transform: translate(-50%, 0);
+  88% {
+    transform: translate(-50%, 12%); /* overshoot bounce */
     opacity: 1;
   }
+  92% {
+    transform: translate(-50%, -8%);
+    opacity: 1;
+  }
+  96%,
   100% {
     transform: translate(-50%, 0);
     opacity: 1;

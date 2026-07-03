@@ -1,107 +1,237 @@
-/* ===== Wake a Mole ===== */
+/* ===== Wake a Mole — arcade cabinet redesign ===== */
 
 .mole-scene {
   position: absolute;
   inset: 0;
 }
 
-.mole-ground {
+/* ---- The cabinet: a tidy arcade board, centered on the matrix-black stage ---- */
+.mole-cabinet {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(0.5rem, 4vw, 3rem);
-  padding-bottom: 12vh;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 26px 30px 30px;
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, #0b1710 0%, #071009 55%, #040805 100%);
+  border: 2px solid rgba(0, 255, 65, 0.32);
+  box-shadow:
+    0 0 0 4px rgba(0, 0, 0, 0.6),
+    0 0 34px rgba(0, 255, 65, 0.12),
+    inset 0 0 40px rgba(0, 255, 65, 0.06);
+}
+.mole-cabinet.mole-shake {
+  animation: moleShake 0.16s steps(3);
+}
+@keyframes moleShake {
+  0%, 100% { transform: translate(-50%, -50%); }
+  30% { transform: translate(calc(-50% + 3px), calc(-50% + 2px)); }
+  60% { transform: translate(calc(-50% - 3px), calc(-50% - 1px)); }
+}
+
+/* ---- Marquee strip: leans into the flaky-test pun ---- */
+.mole-marquee {
+  text-align: center;
+  color: var(--green);
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px var(--green-glow);
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+/* ---- The board of holes: a tidy 3x2 grid ---- */
+.mole-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 132px);
+  grid-template-rows: repeat(2, 118px);
+  gap: 16px 24px;
 }
 
 .mole-hole {
   position: relative;
-  width: 78px; /* mound = 13px * scale 6 */
-  height: 96px;
-  flex: 0 0 auto;
+  width: 132px;
+  height: 118px;
 }
 
-/* The pit clips the mole so it appears to rise out of the ground */
+/* Dark recessed opening (sits BEHIND the mole) */
+.mole-hole-mouth {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 112px;
+  height: 48px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 32%, #06120b 0%, #020604 62%, #000 100%);
+  box-shadow:
+    inset 0 7px 12px rgba(0, 0, 0, 0.85),
+    0 0 10px rgba(0, 255, 65, 0.08);
+  z-index: 1;
+}
+
+/* Clips the mole to the hole so it vanishes when it drops */
 .mole-pit {
   position: absolute;
   left: 50%;
-  bottom: 14px;
-  width: 66px; /* mole = 11px * scale 6 */
-  height: 66px;
+  bottom: 26px;
+  width: 112px;
+  height: 150px;
   transform: translateX(-50%);
   overflow: hidden;
-}
-
-.mole-sprite {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  transform: translateY(110%); /* hidden below the rim */
-  transition: transform 0.24s steps(4);
-}
-.mole-hole.up .mole-sprite {
-  transform: translateY(-6%); /* popped up */
-}
-
-/* Mound sits on top of the pit so the mole emerges from behind it */
-.mole-mound {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
   z-index: 2;
 }
 
-/* Hammer drops straight down; the "swing" is a choppy translateY */
+/* Figure carries the pop-up / duck motion (chunky, stepped, SNAPPY) */
+.mole-figure {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 112%); /* hidden in the hole */
+  transition: transform 0.11s steps(4);
+}
+.mole-hole.mole-up .mole-figure {
+  transform: translate(-50%, 4%); /* popped up */
+}
+.mole-hole.mole-duck .mole-figure {
+  transform: translate(-50%, 112%);
+  transition-duration: 0.08s; /* whip-fast dodge */
+}
+
+/* Body carries the brace / taunt wobble */
+.mole-body {
+  position: relative;
+  display: block;
+  transform-origin: 50% 100%;
+  transition: transform 0.09s steps(3);
+}
+.mole-hole.mole-brace .mole-body {
+  transform: translateY(-2px) rotate(-8deg); /* flinch back */
+}
+.mole-hole.mole-taunt .mole-body {
+  animation: moleTaunt 0.3s steps(3) infinite; /* smug wiggle */
+}
+@keyframes moleTaunt {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(9deg); }
+}
+
+/* Blink: swap the open frame for the closed one */
+.mole-open { display: block; }
+.mole-blink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.mole-hole.mole-blink-on .mole-open { opacity: 0; }
+.mole-hole.mole-blink-on .mole-blink { opacity: 1; }
+
+/* Front lip of the hole, drawn OVER the mole's base so it emerges cleanly.
+   Top half is transparent (mole shows through); bottom half is the raised rim. */
+.mole-hole-lip {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 112px;
+  height: 48px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 44%,
+    rgba(0, 255, 65, 0.55) 45%,
+    #0f4223 52%,
+    #072414 100%
+  );
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ---- Mallet: rests cocked, SLAMS the dirt, bounces, never a mole ---- */
 .mole-hammer {
   position: absolute;
   left: 0;
   top: 0;
   transform: translateX(-50%);
   z-index: 5;
+  pointer-events: none;
+}
+.mole-hammer-sprite {
+  transform: translateY(-18px) rotate(-16deg);
+  transform-origin: 50% 8%;
 }
 .mole-hammer.swing .mole-hammer-sprite {
-  animation: moleWhack 0.68s steps(5);
+  animation: moleWhack 0.42s steps(9);
 }
 @keyframes moleWhack {
-  0% {
-    transform: translateY(0) rotate(0deg);
-  }
-  45% {
-    transform: translateY(120px) rotate(4deg); /* thuds the dirt */
-  }
-  60% {
-    transform: translateY(120px) rotate(4deg);
-  }
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
+  0%   { transform: translateY(-18px) rotate(-16deg); }
+  38%  { transform: translateY(-18px) rotate(-16deg); } /* held, cocked */
+  55%  { transform: translateY(150px) rotate(8deg); }   /* SLAM into dirt */
+  66%  { transform: translateY(120px) rotate(2deg); }   /* bounce up */
+  76%  { transform: translateY(148px) rotate(6deg); }   /* down again */
+  86%  { transform: translateY(132px) rotate(4deg); }   /* settle */
+  100% { transform: translateY(-18px) rotate(-16deg); } /* lift away */
 }
 
-/* Dust / miss puff */
-.mole-puff {
+/* ---- Impact comedy: dust puff + flying dirt bits ---- */
+.mole-dust {
+  position: absolute;
+  width: 74px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(160, 120, 70, 0.6), rgba(160, 120, 70, 0) 70%);
+  z-index: 6;
+  animation: moleDust 0.34s steps(4) forwards;
+  pointer-events: none;
+}
+.mole-dust-sm { width: 46px; height: 22px; }
+@keyframes moleDust {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  30%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-50%, -90%) scale(1.4); }
+}
+
+.mole-bit {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #7a5228;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  animation: moleBit 0.36s steps(4) forwards;
+  pointer-events: none;
+}
+@keyframes moleBit {
+  0%   { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); }
+}
+
+/* ---- Floating "MISS!" / "flaky" tag — matrix green ---- */
+.mole-tag {
   position: absolute;
   transform: translate(-50%, -50%);
-  color: #e9d8b0;
+  color: var(--green);
   font-family: "Courier New", monospace;
   font-weight: bold;
-  font-size: 1.1rem;
-  text-shadow: 0 0 6px rgba(233, 216, 176, 0.7);
-  z-index: 6;
-  animation: molePuff 0.5s steps(4) forwards;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 8px var(--green-glow);
   white-space: nowrap;
+  z-index: 7;
+  pointer-events: none;
+  animation: moleTag 0.68s steps(5) forwards;
 }
-@keyframes molePuff {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.5);
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -140%) scale(1.2);
-  }
+@keyframes moleTag {
+  0%   { opacity: 0; transform: translate(-50%, -40%) scale(0.6); }
+  25%  { opacity: 1; transform: translate(-50%, -75%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -175%) scale(1); }
 }
