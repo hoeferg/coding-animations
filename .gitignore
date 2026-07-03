@@ -1,6 +1,21 @@
-# Playwright MCP artifacts
+# Playwright MCP artifacts (screenshots, snapshots, console logs)
 .playwright-mcp/
-*.png
+
+# Dependencies (if ever added)
+node_modules/
+
+# Environment / secrets
+.env
+.env.*
+*.local
+
+# Logs
+*.log
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
 
 # OS files
 Thumbs.db
