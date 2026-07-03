@@ -9,6 +9,10 @@
   <link rel="stylesheet" href="animations/wake-a-mole.css" />
   <link rel="stylesheet" href="animations/red-alert.css" />
   <link rel="stylesheet" href="animations/bullseye.css" />
+  <link rel="stylesheet" href="animations/merge-conflict.css" />
+  <link rel="stylesheet" href="animations/rubber-duck.css" />
+  <link rel="stylesheet" href="animations/ci-pipeline.css" />
+  <link rel="stylesheet" href="animations/infinite-loop.css" />
 </head>
 <body>
   <!-- Home / menu -->
@@ -28,6 +32,10 @@
         <a class="anim-btn" href="#wake-a-mole"><span class="anim-btn__idx">02</span><span class="anim-btn__label">Wake a Mole</span></a>
         <a class="anim-btn" href="#red-alert"><span class="anim-btn__idx">03</span><span class="anim-btn__label">Red Alert</span></a>
         <a class="anim-btn" href="#bullseye"><span class="anim-btn__idx">04</span><span class="anim-btn__label">Bullseye</span></a>
+        <a class="anim-btn" href="#merge-conflict"><span class="anim-btn__idx">05</span><span class="anim-btn__label">Merge Conflict</span></a>
+        <a class="anim-btn" href="#rubber-duck"><span class="anim-btn__idx">06</span><span class="anim-btn__label">Rubber Duck</span></a>
+        <a class="anim-btn" href="#ci-pipeline"><span class="anim-btn__idx">07</span><span class="anim-btn__label">CI/CD Pipeline</span></a>
+        <a class="anim-btn" href="#infinite-loop"><span class="anim-btn__idx">08</span><span class="anim-btn__label">Infinite Loop</span></a>
       </nav>
 
       <p class="home-hint" aria-hidden="true">[ &uarr;&darr; navigate &middot; enter to run ]</p>
@@ -45,12 +53,20 @@
     import * as wakeAMole from "./animations/wake-a-mole.js";
     import * as redAlert from "./animations/red-alert.js";
     import * as bullseye from "./animations/bullseye.js";
+    import * as mergeConflict from "./animations/merge-conflict.js";
+    import * as rubberDuck from "./animations/rubber-duck.js";
+    import * as ciPipeline from "./animations/ci-pipeline.js";
+    import * as infiniteLoop from "./animations/infinite-loop.js";
 
     const ANIMATIONS = {
       "bug-smash": bugSmash,
       "wake-a-mole": wakeAMole,
       "red-alert": redAlert,
       "bullseye": bullseye,
+      "merge-conflict": mergeConflict,
+      "rubber-duck": rubberDuck,
+      "ci-pipeline": ciPipeline,
+      "infinite-loop": infiniteLoop,
     };
 
     const home = document.getElementById("home");
