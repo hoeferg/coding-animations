@@ -1,0 +1,344 @@
+/* ===== Rubber Duck Debug ===== */
+
+.rd-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* Caption turns warm/green when the duck cracks the bug */
+.rd-caption.rd-caption-solved {
+  color: #7dffa0;
+  text-shadow: 0 0 8px var(--green-glow), 0 0 16px var(--green-glow);
+}
+
+/* ---- Code panel (left) ---- */
+.rd-code {
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 1.1rem 1.4rem;
+  background: rgba(0, 20, 6, 0.55);
+  border: 1px solid var(--green-deep);
+  border-radius: 8px;
+  box-shadow: 0 0 22px rgba(0, 255, 65, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+.rd-line {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: clamp(0.72rem, 1.7vw, 1rem);
+  line-height: 1.5;
+  white-space: pre;
+  color: var(--green);
+  text-shadow: 0 0 5px var(--green-glow);
+  /* Each line slides + fades in, staggered via inline animation-delay */
+  opacity: 0;
+  animation: rdLineIn 0.28s steps(4) forwards;
+}
+@keyframes rdLineIn {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.rd-gutter {
+  color: var(--green-deep);
+  opacity: 0.8;
+  user-select: none;
+}
+
+.rd-text {
+  position: relative;
+}
+
+/* The buggy line: hot red, highlighted, pulsing */
+.rd-line.rd-bug {
+  color: #ff5b5b;
+  text-shadow: 0 0 7px #ff5b5b;
+  background: rgba(255, 60, 60, 0.16);
+  border-left: 3px solid #ff3b3b;
+  margin-left: -1.4rem;
+  padding-left: calc(1.4rem - 3px);
+  border-radius: 2px;
+  animation: rdLineIn 0.28s steps(4) forwards,
+    rdBugPulse 0.9s steps(2) 0.4s infinite alternate;
+}
+.rd-line.rd-bug .rd-gutter {
+  color: #ff8a8a;
+}
+@keyframes rdBugPulse {
+  from {
+    background: rgba(255, 60, 60, 0.1);
+  }
+  to {
+    background: rgba(255, 60, 60, 0.26);
+  }
+}
+
+/* The fixed line: flips to bright green with a quick flash */
+.rd-line.rd-fixed {
+  color: #7dffa0;
+  text-shadow: 0 0 8px var(--green-glow);
+  background: rgba(0, 255, 65, 0.14);
+  border-left: 3px solid var(--green);
+  margin-left: -1.4rem;
+  padding-left: calc(1.4rem - 3px);
+  border-radius: 2px;
+  animation: rdFixFlash 0.45s steps(4) 1;
+}
+.rd-line.rd-fixed .rd-gutter {
+  color: var(--green-dim);
+}
+@keyframes rdFixFlash {
+  0% {
+    background: rgba(180, 255, 200, 0.85);
+    color: #04210d;
+    text-shadow: none;
+    transform: scale(1.05);
+  }
+  100% {
+    background: rgba(0, 255, 65, 0.14);
+    color: #7dffa0;
+    transform: scale(1);
+  }
+}
+
+/* "✓ FIXED" badge that punches in at the end of the fixed line */
+.rd-badge {
+  margin-left: 0.9rem;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.72em;
+  font-weight: bold;
+  letter-spacing: 0.12em;
+  color: #04210d;
+  background: var(--green);
+  border-radius: 3px;
+  text-shadow: none;
+  box-shadow: 0 0 10px var(--green-glow);
+  animation: rdBadgePop 0.5s steps(5) 1;
+}
+@keyframes rdBadgePop {
+  0% {
+    transform: scale(0) rotate(-12deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.25) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* ---- Duck (right) ---- */
+.rd-duck {
+  position: absolute;
+  top: 50%;
+  right: 12%;
+  transform: translateY(-50%);
+}
+
+/* Gentle idle bob, chunky stepped motion */
+.rd-duck-sprite {
+  animation: rdBob 0.9s steps(3) infinite alternate;
+}
+@keyframes rdBob {
+  from {
+    transform: translateY(0) rotate(0deg);
+  }
+  to {
+    transform: translateY(-8px) rotate(-2deg);
+  }
+}
+
+/* While "listening", the duck leans in with a quicker nod */
+.rd-duck.rd-listening .rd-duck-sprite {
+  animation: rdListen 0.34s steps(2) infinite alternate;
+}
+@keyframes rdListen {
+  from {
+    transform: translateY(0) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+
+/* On the "aha", the duck does one happy hop */
+.rd-duck.rd-aha .rd-duck-sprite {
+  animation: rdHop 0.5s steps(4) 1, rdBob 0.9s steps(3) 0.5s infinite alternate;
+}
+@keyframes rdHop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  45% {
+    transform: translateY(-26px) rotate(6deg) scale(1.06, 0.96);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+/* ---- Thought bubble ("?") near the duck ---- */
+.rd-bubble {
+  position: absolute;
+  top: -18px;
+  left: -46px;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f2f7ff;
+  border: 3px solid #0a1f12;
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgba(180, 220, 255, 0.5);
+  opacity: 0;
+  transform: scale(0.2);
+  pointer-events: none;
+}
+.rd-bubble.rd-show {
+  animation: rdBubblePop 0.34s steps(4) forwards,
+    rdBubbleFloat 0.7s steps(3) 0.34s infinite alternate;
+}
+@keyframes rdBubblePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes rdBubbleFloat {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+.rd-bubble-q {
+  color: #1b6fff;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  font-size: 1.7rem;
+  text-shadow: 0 0 4px rgba(27, 111, 255, 0.4);
+}
+.rd-bubble-tail {
+  position: absolute;
+  bottom: -12px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  background: #f2f7ff;
+  border: 3px solid #0a1f12;
+  border-radius: 50%;
+  box-shadow: -8px 6px 0 -3px #f2f7ff, -8px 6px 0 0 #0a1f12;
+}
+
+/* ---- Lightbulb ("AHA!") above the duck ---- */
+.rd-bulb {
+  position: absolute;
+  top: -70px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+.rd-bulb.rd-show {
+  animation: rdBulbPop 0.4s steps(4) forwards;
+}
+@keyframes rdBulbPop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(14px) scale(0.3);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+.rd-bulb-glow {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 120, 0.75), transparent 68%);
+  animation: rdBulbGlow 0.5s steps(3) infinite alternate;
+}
+@keyframes rdBulbGlow {
+  from {
+    opacity: 0.5;
+    transform: translateX(-50%) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.15);
+  }
+}
+.rd-bulb-icon {
+  position: relative;
+  font-size: 2rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(255, 230, 100, 0.9));
+}
+.rd-bulb-aha {
+  position: relative;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  color: #fff34d;
+  text-shadow: 0 0 8px #fff34d, 0 0 16px #ffb300;
+  animation: rdAhaFlash 0.3s steps(2) infinite alternate;
+}
+@keyframes rdAhaFlash {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+/* ---- Responsive: stack a little tighter on small screens ---- */
+@media (max-width: 640px) {
+  .rd-code {
+    left: 4%;
+    padding: 0.8rem 1rem;
+  }
+  .rd-duck {
+    right: 6%;
+  }
+}

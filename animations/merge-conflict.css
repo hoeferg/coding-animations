@@ -1,0 +1,277 @@
+/* ===== Merge Conflict ===== */
+
+.mc-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* Success flash on the caption when the merge resolves */
+.mc-caption.mc-caption-merged {
+  animation: mcCaptionMerged 0.6s steps(3) 1;
+}
+@keyframes mcCaptionMerged {
+  0% {
+    color: #eaffef;
+    text-shadow: 0 0 12px var(--green-glow), 0 0 22px var(--green-glow);
+    transform: translateX(-50%) scale(1.1);
+  }
+  100% {
+    color: var(--green-dim);
+    text-shadow: 0 0 6px var(--green-glow);
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+/* The centered code panel. It is the positioned containing block for the
+   absolutely-stacked resolved view + stamp. */
+.mc-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "Courier New", Courier, monospace;
+  font-size: clamp(0.85rem, 2.3vw, 1.15rem);
+  line-height: 1.55;
+  width: min(90vw, 460px);
+}
+
+/* ---- Conflict view ---- */
+.mc-conflict {
+  border: 1px solid rgba(0, 255, 65, 0.18);
+  background: rgba(3, 11, 5, 0.72);
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.6);
+}
+
+/* Clash: the whole conflict block judders in choppy steps */
+.mc-conflict.mc-clash {
+  animation: mcShake 0.14s steps(3) 8;
+}
+@keyframes mcShake {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-5px, 2px);
+  }
+  50% {
+    transform: translate(4px, -3px);
+  }
+  75% {
+    transform: translate(-3px, -2px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Conflict collapses out of the way when the merge resolves */
+.mc-conflict.mc-out {
+  animation: mcConflictOut 0.4s steps(4) forwards;
+}
+@keyframes mcConflictOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+/* Shared code-line row */
+.mc-line {
+  white-space: pre;
+  padding: 0 0.9rem;
+}
+
+/* Conflict marker rows — bold + readable monospace */
+.mc-marker {
+  white-space: pre;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  padding: 0.1rem 0.9rem;
+  opacity: 0;
+}
+.mc-marker-head {
+  color: #ff6b6b;
+  background: rgba(255, 60, 60, 0.14);
+  text-shadow: 0 0 8px rgba(255, 60, 60, 0.7);
+}
+.mc-marker-mid {
+  color: #c8a6ff;
+  background: rgba(160, 120, 255, 0.12);
+  text-shadow: 0 0 8px rgba(160, 120, 255, 0.6);
+}
+.mc-marker-tail {
+  color: #5aa9ff;
+  background: rgba(70, 140, 255, 0.14);
+  text-shadow: 0 0 8px rgba(70, 140, 255, 0.7);
+}
+
+/* Markers snap into view once the sides collide */
+.mc-conflict.mc-show-markers .mc-marker {
+  animation: mcMarkerIn 0.24s steps(3) forwards;
+}
+@keyframes mcMarkerIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---- The two clashing sides ---- */
+.mc-side {
+  padding: 0.35rem 0;
+}
+.mc-side-head {
+  color: #ffb3b3;
+  background: rgba(255, 60, 60, 0.07);
+  border-left: 3px solid #ff5b5b;
+  /* slide in from the LEFT */
+  animation: mcSlideL 0.7s steps(7) both;
+}
+.mc-side-incoming {
+  color: #aed4ff;
+  background: rgba(70, 140, 255, 0.07);
+  border-left: 3px solid #4aa3ff;
+  /* slide in from the RIGHT */
+  animation: mcSlideR 0.7s steps(7) both;
+}
+@keyframes mcSlideL {
+  0% {
+    opacity: 0;
+    transform: translateX(-170%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes mcSlideR {
+  0% {
+    opacity: 0;
+    transform: translateX(170%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Red / blue clash pulse while the conflict shakes.
+   Runs after the slide has settled, so it safely replaces the slide anim. */
+.mc-conflict.mc-clash .mc-side-head {
+  animation: mcPulseRed 0.26s steps(2) infinite alternate;
+}
+.mc-conflict.mc-clash .mc-side-incoming {
+  animation: mcPulseBlue 0.26s steps(2) infinite alternate;
+}
+@keyframes mcPulseRed {
+  from {
+    background: rgba(255, 60, 60, 0.07);
+    box-shadow: none;
+  }
+  to {
+    background: rgba(255, 60, 60, 0.22);
+    box-shadow: inset 0 0 18px rgba(255, 60, 60, 0.35);
+  }
+}
+@keyframes mcPulseBlue {
+  from {
+    background: rgba(70, 140, 255, 0.07);
+    box-shadow: none;
+  }
+  to {
+    background: rgba(70, 140, 255, 0.22);
+    box-shadow: inset 0 0 18px rgba(70, 140, 255, 0.35);
+  }
+}
+
+/* ---- Resolved (unified) view ---- */
+.mc-resolved {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  border: 1px solid var(--green-deep);
+  background: rgba(3, 11, 5, 0.85);
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.15);
+  opacity: 0;
+  visibility: hidden;
+}
+.mc-side-merged {
+  color: var(--green);
+  border-left: 3px solid var(--green);
+  background: rgba(0, 255, 65, 0.05);
+  text-shadow: 0 0 6px var(--green-glow);
+}
+.mc-resolved.mc-resolved-on {
+  visibility: visible;
+  animation: mcResolveIn 0.5s steps(5) forwards;
+}
+@keyframes mcResolveIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(1.12);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-50%) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+/* ---- "✓ MERGED" stamp ---- */
+.mc-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-9deg);
+  padding: 0.35rem 1.1rem;
+  border: 3px solid var(--green);
+  border-radius: 6px;
+  color: var(--green);
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  font-size: clamp(1.1rem, 3.4vw, 1.9rem);
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 10px var(--green-glow);
+  box-shadow: 0 0 16px var(--green-glow), inset 0 0 12px rgba(0, 255, 65, 0.25);
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.mc-stamp.mc-stamp-on {
+  visibility: visible;
+  animation: mcStampIn 0.9s steps(6) forwards;
+}
+@keyframes mcStampIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-9deg) scale(2.4);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-9deg) scale(0.86);
+  }
+  40% {
+    transform: translate(-50%, -50%) rotate(-9deg) scale(1.06);
+  }
+  55% {
+    transform: translate(-50%, -50%) rotate(-9deg) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-9deg) scale(1);
+  }
+}

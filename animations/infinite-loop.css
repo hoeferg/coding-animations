@@ -1,0 +1,206 @@
+/* ===== Infinite Loop ===== */
+/* while (true) {} — a hamster runs on a spinning wheel while the loading bar
+   climbs to 99%, snaps back to 0%, and never, ever reaches 100%. */
+
+.loop-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.8rem, 3vh, 2rem);
+  font-family: "Courier New", Courier, monospace;
+}
+
+/* ---- Glowing code frame ---- */
+.loop-code {
+  color: var(--green);
+  font-size: clamp(1.3rem, 5vw, 2.6rem);
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 8px var(--green-glow), 0 0 18px var(--green-glow);
+  animation: loopGlow 1.6s steps(2) infinite alternate;
+}
+.loop-code-bot {
+  align-self: center;
+}
+@keyframes loopGlow {
+  from {
+    opacity: 0.72;
+    text-shadow: 0 0 6px var(--green-glow);
+  }
+  to {
+    opacity: 1;
+    text-shadow: 0 0 12px var(--green-glow), 0 0 26px var(--green-glow);
+  }
+}
+
+/* ---- Wheel + hamster rig ---- */
+.loop-rig {
+  position: relative;
+  width: clamp(180px, 40vw, 300px);
+  height: clamp(180px, 40vw, 300px);
+}
+
+/* Wheel spins forever in chunky steps; the red bolt makes rotation obvious */
+.loop-wheel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(180px, 40vw, 300px);
+  height: auto;
+  transform-origin: center;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 6px rgba(120, 180, 240, 0.5));
+  animation: loopSpin 1.1s steps(24) infinite;
+}
+@keyframes loopSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Hamster sits at the lower-inside of the wheel and bobs as it "runs" */
+.loop-ham {
+  position: absolute;
+  left: 50%;
+  bottom: 13%;
+  width: clamp(90px, 20vw, 150px);
+  transform: translateX(-50%);
+  animation: loopBob 0.16s steps(2) infinite alternate;
+}
+@keyframes loopBob {
+  from {
+    transform: translateX(-50%) translateY(0) scaleY(1);
+  }
+  to {
+    transform: translateX(-50%) translateY(-6px) scaleY(1.05);
+  }
+}
+
+/* Two run-cycle frames, flipped fast for a scrambling-legs run */
+.loop-ham-a {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: loopFlipA 0.16s steps(1) infinite;
+}
+.loop-ham-b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  animation: loopFlipB 0.16s steps(1) infinite;
+}
+@keyframes loopFlipA {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+@keyframes loopFlipB {
+  0%, 49% {
+    opacity: 0;
+  }
+  50%, 100% {
+    opacity: 1;
+  }
+}
+
+/* ---- Meter row: spinner + bar + percentage ---- */
+.loop-meter {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.loop-spinner {
+  transform-origin: center;
+  animation: loopSpinner 0.64s steps(8) infinite;
+}
+@keyframes loopSpinner {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loop-bar {
+  width: clamp(160px, 34vw, 320px);
+  height: 22px;
+  border: 2px solid var(--green-deep);
+  background: rgba(0, 255, 65, 0.06);
+  box-shadow: inset 0 0 8px var(--green-faint);
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+.loop-bar-fill {
+  width: 0%;
+  height: 100%;
+  /* chunky segmented fill, and no transition so it snaps in retro steps */
+  background: repeating-linear-gradient(
+    90deg,
+    var(--green) 0,
+    var(--green) 8px,
+    var(--green-dim) 8px,
+    var(--green-dim) 12px
+  );
+  box-shadow: 0 0 10px var(--green-glow);
+  transition: none;
+}
+.loop-pct {
+  min-width: 4ch;
+  text-align: left;
+  font-size: clamp(1.1rem, 3vw, 1.8rem);
+  font-weight: bold;
+  color: var(--green);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 8px var(--green-glow);
+}
+
+/* ---- "so close" warning tint once the bar creeps past 90% ---- */
+.loop-warn .loop-pct {
+  color: #fff34d;
+  text-shadow: 0 0 10px #fff34d;
+}
+.loop-warn .loop-caption {
+  color: #fff34d;
+  text-shadow: 0 0 8px #fff34d;
+}
+.loop-warn .loop-bar-fill {
+  background: repeating-linear-gradient(
+    90deg,
+    #fff34d 0,
+    #fff34d 8px,
+    #ffb700 8px,
+    #ffb700 12px
+  );
+  box-shadow: 0 0 10px #fff34d;
+}
+
+/* Be polite to reduced-motion: freeze the spins/run, keep the readout */
+@media (prefers-reduced-motion: reduce) {
+  .loop-wheel,
+  .loop-spinner,
+  .loop-ham,
+  .loop-ham-a,
+  .loop-ham-b,
+  .loop-code {
+    animation: none;
+  }
+  .loop-ham-b {
+    opacity: 0;
+  }
+}
