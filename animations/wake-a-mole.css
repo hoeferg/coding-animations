@@ -1,0 +1,107 @@
+/* ===== Wake a Mole ===== */
+
+.mole-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.mole-ground {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.5rem, 4vw, 3rem);
+  padding-bottom: 12vh;
+}
+
+.mole-hole {
+  position: relative;
+  width: 78px; /* mound = 13px * scale 6 */
+  height: 96px;
+  flex: 0 0 auto;
+}
+
+/* The pit clips the mole so it appears to rise out of the ground */
+.mole-pit {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 66px; /* mole = 11px * scale 6 */
+  height: 66px;
+  transform: translateX(-50%);
+  overflow: hidden;
+}
+
+.mole-sprite {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateY(110%); /* hidden below the rim */
+  transition: transform 0.24s steps(4);
+}
+.mole-hole.up .mole-sprite {
+  transform: translateY(-6%); /* popped up */
+}
+
+/* Mound sits on top of the pit so the mole emerges from behind it */
+.mole-mound {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+/* Hammer drops straight down; the "swing" is a choppy translateY */
+.mole-hammer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+.mole-hammer.swing .mole-hammer-sprite {
+  animation: moleWhack 0.68s steps(5);
+}
+@keyframes moleWhack {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  45% {
+    transform: translateY(120px) rotate(4deg); /* thuds the dirt */
+  }
+  60% {
+    transform: translateY(120px) rotate(4deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+/* Dust / miss puff */
+.mole-puff {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #e9d8b0;
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: 1.1rem;
+  text-shadow: 0 0 6px rgba(233, 216, 176, 0.7);
+  z-index: 6;
+  animation: molePuff 0.5s steps(4) forwards;
+  white-space: nowrap;
+}
+@keyframes molePuff {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -140%) scale(1.2);
+  }
+}

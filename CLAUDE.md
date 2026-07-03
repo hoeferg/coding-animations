@@ -14,14 +14,13 @@ font. Pure HTML/CSS/JS — **no build step, no backend, no framework.**
   `http://localhost:<port>`. `file://` URLs are blocked in the Playwright MCP
   browser, so always preview over the local HTTP server.
 
-## Git & branching (git-guard is technically enforced)
+## Git & branching
 
-- **A global `git-guard` hook (`~/.claude/hooks/git-guard.ps1`) hard-blocks any
-  `git push` to `main`.** Agents must NEVER push to `main`. `main` is Gayle's to
-  push — she runs the push herself with the `!` prefix, or merges a PR on GitHub.
 - `main` is the base / default branch. There is **no** `development` branch here.
+- The global `git-guard` hook (`~/.claude/hooks/git-guard.ps1`) is scoped to the
+  cardnerds repo and does **not** fire in this repo, so normal git works here.
 - Each piece of work = a short-lived topical branch: `feat/*`, `fix/*`, `chore/*`.
-  Land it via a PR into `main`, then delete the branch.
+  Land it via a **PR into `main`** for Gayle's review, then delete the branch.
 - **Require Gayle's explicit "go" before any `git push` or `gh pr create`.** Never
   infer permission to push or open a PR.
 - **Branch cap:** at most **2** of hoeferg's topical branches on `origin` at once;

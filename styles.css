@@ -1,0 +1,187 @@
+/* ===== Coding Animations — shared theme & layout ===== */
+
+:root {
+  --bg: #000000;
+  --green: #00ff41;
+  --green-dim: #00b32d;
+  --green-glow: rgba(0, 255, 65, 0.6);
+  --scanline: rgba(0, 255, 65, 0.05);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--green);
+  font-family: "Courier New", Courier, monospace;
+  overflow: hidden;
+}
+
+/* ---- View switching (hash router toggles .active) ---- */
+.view {
+  display: none;
+}
+.view.active {
+  display: flex;
+}
+
+/* ---- Home view ---- */
+#home {
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+#home h1 {
+  font-size: clamp(2rem, 6vw, 4rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px var(--green-glow), 0 0 20px var(--green-glow);
+}
+
+#home .subtitle {
+  color: var(--green-dim);
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  margin-top: 0.75rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: center;
+}
+
+.anim-btn {
+  background: transparent;
+  color: var(--green);
+  border: 2px solid var(--green);
+  padding: 1rem 2.5rem;
+  font-family: inherit;
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  text-shadow: 0 0 6px var(--green-glow);
+  text-decoration: none;
+  display: inline-block;
+}
+
+.anim-btn:hover,
+.anim-btn:focus-visible {
+  background: var(--green);
+  color: var(--bg);
+  box-shadow: 0 0 15px var(--green-glow), 0 0 30px var(--green-glow);
+  text-shadow: none;
+  outline: none;
+}
+
+/* ---- Animation view (fullscreen) ---- */
+#animation-view {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+}
+
+#animation-view.active {
+  display: block;
+}
+
+/* Retro CRT scanline overlay, sits above the stage but ignores clicks */
+#animation-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    var(--scanline) 2px,
+    var(--scanline) 4px
+  );
+  z-index: 20;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ---- Back button (top-right, always above the animation) ---- */
+.back-btn {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--green);
+  border: 2px solid var(--green);
+  padding: 0.6rem 1.2rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 4px;
+  text-shadow: 0 0 6px var(--green-glow);
+}
+
+.back-btn:hover,
+.back-btn:focus-visible {
+  background: var(--green);
+  color: var(--bg);
+  box-shadow: 0 0 12px var(--green-glow);
+  text-shadow: none;
+  outline: none;
+}
+
+/* ===== Shared pixel-art helpers ===== */
+
+/* Every sprite SVG draws with hard pixel edges and scales without blur. */
+.sprite {
+  shape-rendering: crispEdges;
+  image-rendering: pixelated;
+  display: block;
+}
+
+/* Center-stage helper used by the animation modules */
+.stage-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* A small coding-flavored caption pinned near the top of an animation */
+.anim-caption {
+  position: absolute;
+  top: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  color: var(--green-dim);
+  font-size: clamp(0.8rem, 2vw, 1.05rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 0 6px var(--green-glow);
+  white-space: nowrap;
+  pointer-events: none;
+}

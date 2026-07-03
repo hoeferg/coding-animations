@@ -6,8 +6,9 @@
 
 ## Summary
 
-Replace the three placeholder buttons on the matrix-themed home screen with three
-working, hand-coded animations. Each button opens a fullscreen animation view with
+Replace the placeholder buttons on the matrix-themed home screen with four
+working, hand-coded animations (Bug Smash, Wake a Mole, Red Alert, Bullseye).
+Each button opens a fullscreen animation view with
 a Back button in the top-right corner. Animations are built entirely in
 CSS/SVG/JS (no .gif files, no build step, no sound). Animated elements are
 full-color **pixel-art sprites** in an old-video-game style; the background of
@@ -112,6 +113,24 @@ Sequence (auto-plays on open, loops forever):
    the hole (small dust puff).
 4. The hammer never connects; the misses are the gag. Loops indefinitely.
 
+## Animation 4 — "Bullseye" (added after initial approval)
+
+Button label: **Bullseye** (default; the banner text is "FAILED TASK IS A SUCCESS").
+
+Sequence (auto-plays on open, loops forever):
+
+1. A pixel-art dart is thrown toward a dartboard on the left/center of the view.
+2. The dart **misses** that first board entirely, flying past it.
+3. The camera (stage) **pans to follow the dart** rightward; a second dartboard
+   scrolls into view.
+4. The dart curves/lands into the **bullseye** of the second board (thunk +
+   impact frame).
+5. A banner drops in reading **"FAILED TASK IS A SUCCESS"**.
+6. Brief hold, then the loop resets.
+
+The joke: you missed the target you aimed at but hit a better one — a failed
+task turns out to be a success.
+
 ## Animation 3 — "Red Alert"
 
 Button label: **Red Alert**.
@@ -147,6 +166,7 @@ Minimal by nature (no network, no input beyond clicks):
   - Bug Smash: hammer smash occurs, 29 numbered spiders (#99–#127) disperse, loops.
   - Wake a Mole: moles pop, hammer swings and never connects, loops.
   - Red Alert: button shows first; clicking starts the blink + text; Back stops it.
+  - Bullseye: dart misses first board, camera follows to second board, bullseye hit, "FAILED TASK IS A SUCCESS" banner, loops.
   - Navigating rapidly between animations doesn't stack animations or leak timers.
 - No automated test suite exists in this repo; none is being added for this work.
 
