@@ -1,0 +1,7 @@
+# Playwright MCP artifacts
+.playwright-mcp/
+*.png
+
+# OS files
+Thumbs.db
+.DS_Store
