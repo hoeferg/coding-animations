@@ -1,3 +1,6 @@
+# Claude Code tooling artifacts (agent memory, local settings)
+.claude/
+
 # Playwright MCP artifacts (screenshots, snapshots, console logs)
 .playwright-mcp/
 

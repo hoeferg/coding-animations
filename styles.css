@@ -2,9 +2,12 @@
 
 :root {
   --bg: #000000;
+  --bg-soft: #030b05;
   --green: #00ff41;
   --green-dim: #00b32d;
+  --green-deep: #067a24;
   --green-glow: rgba(0, 255, 65, 0.6);
+  --green-faint: rgba(0, 255, 65, 0.14);
   --scanline: rgba(0, 255, 65, 0.05);
 }
 
@@ -34,62 +37,262 @@ body {
   display: flex;
 }
 
+/* A soft fade layered on top of the .active toggle — never replaces it. */
+@media (prefers-reduced-motion: no-preference) {
+  .view.active {
+    animation: viewFadeIn 0.45s ease both;
+  }
+}
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ---- Home view ---- */
 #home {
+  position: relative;
   min-height: 100vh;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3rem;
   padding: 2rem;
   text-align: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(0, 255, 65, 0.07), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgba(0, 255, 65, 0.05), transparent 55%),
+    var(--bg);
+}
+
+/* Matrix digital-rain canvas — decorative, behind all content. */
+#matrix-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Vignette + faint scanlines over the rain to keep text crisp. */
+#home::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 3px,
+      var(--scanline) 3px,
+      var(--scanline) 4px
+    ),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.8) 100%);
+}
+
+.home-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.75rem;
+  max-width: min(100%, 900px);
+}
+
+.home-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.eyebrow {
+  color: var(--green-deep);
+  font-size: 0.8rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  opacity: 0.85;
 }
 
 #home h1 {
-  font-size: clamp(2rem, 6vw, 4rem);
-  letter-spacing: 0.15em;
+  position: relative;
+  font-size: clamp(2.2rem, 8vw, 5rem);
+  line-height: 1;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  text-shadow: 0 0 10px var(--green-glow), 0 0 20px var(--green-glow);
+  font-weight: 700;
+  text-shadow: 0 0 10px var(--green-glow), 0 0 24px var(--green-glow),
+    0 0 46px rgba(0, 255, 65, 0.35);
+}
+
+/* Glitch title treatment — decorative layers keyed off data-text.
+   Real text stays in the DOM, so it is readable immediately. */
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.8;
+}
+.glitch::before {
+  color: #00fff0;
+  z-index: -1;
+}
+.glitch::after {
+  color: #ff2b6d;
+  z-index: -2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #home h1 {
+    animation: titleBootIn 0.6s ease both;
+  }
+  .glitch::before {
+    animation: glitchShift 3.4s steps(2) infinite;
+  }
+  .glitch::after {
+    animation: glitchShift 3.4s steps(2) infinite reverse;
+  }
+}
+
+@keyframes titleBootIn {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    letter-spacing: 0.5em;
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    letter-spacing: 0.14em;
+  }
+}
+@keyframes glitchShift {
+  0%, 88%, 100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  90% {
+    transform: translate(-3px, 1px);
+    opacity: 0.7;
+  }
+  94% {
+    transform: translate(3px, -1px);
+    opacity: 0.7;
+  }
+  97% {
+    transform: translate(-2px, -1px);
+    opacity: 0.5;
+  }
 }
 
 #home .subtitle {
   color: var(--green-dim);
   font-size: 1rem;
-  letter-spacing: 0.2em;
-  margin-top: 0.75rem;
+  letter-spacing: 0.28em;
+  margin-top: 1rem;
 }
 
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: 1.25rem;
   justify-content: center;
+  width: 100%;
 }
 
 .anim-btn {
-  background: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: linear-gradient(180deg, rgba(0, 255, 65, 0.06), rgba(0, 255, 65, 0.02));
   color: var(--green);
-  border: 2px solid var(--green);
-  padding: 1rem 2.5rem;
+  border: 1px solid var(--green-deep);
+  padding: 1rem 2rem;
   font-family: inherit;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.2s ease;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.15s ease, background 0.2s ease;
   text-shadow: 0 0 6px var(--green-glow);
   text-decoration: none;
-  display: inline-block;
+}
+
+.anim-btn__idx {
+  font-size: 0.8rem;
+  color: var(--green-deep);
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+}
+
+/* Sheen sweep on hover */
+.anim-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(0, 255, 65, 0.25),
+    transparent
+  );
+  transition: left 0.5s ease;
+  pointer-events: none;
 }
 
 .anim-btn:hover,
 .anim-btn:focus-visible {
-  background: var(--green);
   color: var(--bg);
-  box-shadow: 0 0 15px var(--green-glow), 0 0 30px var(--green-glow);
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 16px var(--green-glow), 0 0 34px var(--green-glow);
   text-shadow: none;
   outline: none;
+  transform: translateY(-2px);
+}
+.anim-btn:hover .anim-btn__idx,
+.anim-btn:focus-visible .anim-btn__idx {
+  color: rgba(0, 0, 0, 0.7);
+}
+.anim-btn:hover::before,
+.anim-btn:focus-visible::before {
+  left: 130%;
+}
+
+/* Distinct, high-visibility keyboard focus ring */
+.anim-btn:focus-visible {
+  outline: 2px solid #c9ffd6;
+  outline-offset: 3px;
+}
+
+.anim-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.home-hint {
+  color: var(--green-deep);
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  opacity: 0.7;
 }
 
 /* ---- Animation view (fullscreen) ---- */
@@ -131,26 +334,65 @@ body {
   top: 1.25rem;
   right: 1.25rem;
   z-index: 30;
-  background: rgba(0, 0, 0, 0.6);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0, 0, 0, 0.65);
   color: var(--green);
-  border: 2px solid var(--green);
+  border: 1px solid var(--green);
   padding: 0.6rem 1.2rem;
   font-family: inherit;
   font-size: 0.95rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 6px;
   text-shadow: 0 0 6px var(--green-glow);
+  text-decoration: none;
+  backdrop-filter: blur(2px);
+  transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.back-btn__arrow {
+  transition: transform 0.2s ease;
 }
 
 .back-btn:hover,
 .back-btn:focus-visible {
   background: var(--green);
   color: var(--bg);
-  box-shadow: 0 0 12px var(--green-glow);
+  box-shadow: 0 0 14px var(--green-glow), 0 0 28px var(--green-glow);
   text-shadow: none;
   outline: none;
+}
+.back-btn:hover .back-btn__arrow,
+.back-btn:focus-visible .back-btn__arrow {
+  transform: translateX(-3px);
+}
+.back-btn:focus-visible {
+  outline: 2px solid #c9ffd6;
+  outline-offset: 3px;
+}
+.back-btn:active {
+  transform: scale(0.97);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 560px) {
+  .buttons {
+    flex-direction: column;
+    width: 100%;
+    max-width: 340px;
+  }
+  .anim-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+  }
 }
 
 /* ===== Shared pixel-art helpers ===== */
